@@ -1,4 +1,4 @@
-# Crocoblock JetEngine Agent Skill (Elementor Free & v4)
+# JetEngine Agent Skill (Elementor Free & v4)
 
 Skill modular no formato `SKILL.md` projetada para agentes de IA (**Google Antigravity**, **Claude Code**, **Cursor**) desenvolverem projetos WordPress dinâmicos com **Crocoblock JetEngine (v3.8+)** e **Elementor Free** (incluindo suporte a **Atomic Widgets do Elementor v4**), sem depender do Elementor Pro.
 
@@ -20,10 +20,12 @@ Esta skill instrui o agente a:
 ## 📁 Estrutura do Repositório
 
 ```text
-crocoblock-jetengine/
-├── SKILL.md                                  # Regras principais, fluxos MCP e APIs PHP
-└── references/
-    └── elementor-v4-atomic-jetengine.md      # Boilerplate de Atomic Widget v4 + Query Builder
+jetengine-skill/
+├── README.md
+└── jetengine-skill/
+    ├── SKILL.md                                  # Regras principais, fluxos MCP e APIs PHP
+    └── references/
+        └── elementor-v4-atomic-jetengine.md      # Boilerplate de Atomic Widget v4 + Query Builder
 ```
 
 ---
@@ -36,7 +38,7 @@ Clone o repositório e copie a pasta da skill para `.agent/skills/` na raiz do s
 ```bash
 git clone https://github.com /tmp/jetengine-skill
 mkdir -p .agent/skills
-cp -r /tmp/jetengine-skill/crocoblock-jetengine .agent/skills/
+cp -r /tmp/jetengine-skill/jetengine-skill .agent/skills/
 ```
 
 ### Google Antigravity (Escopo Global)
@@ -44,13 +46,13 @@ Para deixar a skill disponível em todos os seus workspaces:
 
 ```bash
 mkdir -p ~/.gemini/antigravity/skills
-cp -r /tmp/jetengine-skill/crocoblock-jetengine ~/.gemini/antigravity/skills/
+cp -r /tmp/jetengine-skill/jetengine-skill ~/.gemini/antigravity/skills/
 ```
 
 ### Claude Code / Outros Agentes compatíveis com `SKILL.md`
 ```bash
 mkdir -p .claude/skills
-cp -r /tmp/jetengine-skill/crocoblock-jetengine .claude/skills/
+cp -r /tmp/jetengine-skill/jetengine-skill .claude/skills/
 ```
 
 ---
@@ -65,7 +67,7 @@ cp -r /tmp/jetengine-skill/crocoblock-jetengine .claude/skills/
 
 ## 💡 Exemplos de Prompts para Usar com a Skill
 
-- *"Use a skill crocoblock-jetengine para criar via MCP um CCT de 'imoveis' com campos de preço, bairro e área, e monte uma Query no Query Builder filtrando apenas os publicados."*
+- *"Use a skill jetengine-skill para criar via MCP um CCT de 'imoveis' com campos de preço, bairro e área, e monte uma Query no Query Builder filtrando apenas os publicados."*
 - *"Crie um Atomic Widget do Elementor v4 que liste os itens da Query ID 14 do JetEngine com HTML limpo e suporte a JetSmartFilters."*
 - *"Audite este template e substitua o Listing Grid aninhado por um widget customizado em PHP usando a API do Query Builder para reduzir o DOM."*
 
