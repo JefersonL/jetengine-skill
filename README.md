@@ -21,11 +21,11 @@ Esta skill instrui o agente a:
 
 ```text
 jetengine-skill/
-├── README.md
-└── jetengine-skill/
-    ├── SKILL.md                                  # Regras principais, fluxos MCP e APIs PHP
-    └── references/
-        └── elementor-v4-atomic-jetengine.md      # Boilerplate de Atomic Widget v4 + Query Builder
+├── SKILL.md                                  # Regras principais, fluxos MCP e APIs PHP
+├── README.md                                 # Documentação do repositório
+├── LICENSE                                   # Licença MIT
+└── references/
+    └── elementor-v4-atomic-jetengine.md      # Boilerplate de Atomic Widget v4 + Query Builder
 ```
 
 ---
@@ -33,12 +33,11 @@ jetengine-skill/
 ## 🚀 Como Instalar
 
 ### Google Antigravity (Escopo de Projeto)
-Clone o repositório e copie a pasta da skill para `.agent/skills/` na raiz do seu projeto WordPress:
+Clone o repositório diretamente para dentro de `.agent/skills/` na raiz do seu projeto WordPress:
 
 ```bash
-git clone https://github.com /tmp/jetengine-skill
 mkdir -p .agent/skills
-cp -r /tmp/jetengine-skill/jetengine-skill .agent/skills/
+git clone https://github.com .agent/skills/jetengine-skill
 ```
 
 ### Google Antigravity (Escopo Global)
@@ -46,13 +45,13 @@ Para deixar a skill disponível em todos os seus workspaces:
 
 ```bash
 mkdir -p ~/.gemini/antigravity/skills
-cp -r /tmp/jetengine-skill/jetengine-skill ~/.gemini/antigravity/skills/
+git clone https://github.com ~/.gemini/antigravity/skills/jetengine-skill
 ```
 
 ### Claude Code / Outros Agentes compatíveis com `SKILL.md`
 ```bash
 mkdir -p .claude/skills
-cp -r /tmp/jetengine-skill/jetengine-skill .claude/skills/
+git clone https://github.com .claude/skills/jetengine-skill
 ```
 
 ---
