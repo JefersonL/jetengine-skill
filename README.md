@@ -36,22 +36,19 @@ jetengine-skill/
 Clone o repositório diretamente para dentro de `.agent/skills/` na raiz do seu projeto WordPress:
 
 ```bash
-mkdir -p .agent/skills
-git clone https://github.com .agent/skills/jetengine-skill
+mkdir -p .agent/skills && git clone https://github.com/JefersonL/jetengine-skill.git .agent/skills/jetengine-skill
 ```
 
 ### Google Antigravity (Escopo Global)
 Para deixar a skill disponível em todos os seus workspaces:
 
 ```bash
-mkdir -p ~/.gemini/antigravity/skills
-git clone https://github.com ~/.gemini/antigravity/skills/jetengine-skill
+mkdir -p ~/.gemini/antigravity/skills && git clone https://github.com/JefersonL/jetengine-skill.git ~/.gemini/antigravity/skills/jetengine-skill
 ```
 
 ### Claude Code / Outros Agentes compatíveis com `SKILL.md`
 ```bash
-mkdir -p .claude/skills
-git clone https://github.com .claude/skills/jetengine-skill
+mkdir -p .claude/skills && git clone https://github.com/JefersonL/jetengine-skill.git .claude/skills/jetengine-skill
 ```
 
 ---
