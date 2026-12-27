@@ -112,15 +112,15 @@ if ( false === $items ) {
     }
 }
 
-add_action( 'jet-engine/cct/after-update', static function( string $cct_slug, int $query_id ): void {
+add_action( 'jet-engine/custom-content-types/updated-item', static function( array $item, int $item_id, object $cct ): void {
+    $query_id = 14; // ID da Query configurada para este CCT.
     for ( $i = 1; $i <= 10; $i++ ) {
-        delete_transient( 'jet_query_' . absint( $query_id ) . '_p' . $i );
+        delete_transient( 'jet_query_' . $query_id . '_p' . $i );
     }
-}, 10, 2 );
+}, 10, 3 );
 ```
 
-Note: o callback acima recebe `$query_id` via parâmetro do hook; ajuste conforme a assinatura disponível na versão instalada do JetEngine.
-```
+Note: confirme na versão instalada do JetEngine o nome e os parâmetros exatos do hook de atualização do CCT antes de registrar a invalidação.
 
 ---
 
@@ -137,7 +137,7 @@ namespace MeuProjeto\JetEngine;
 use Jet_Engine\Modules\Custom_Content_Types\Module;
 
 function jetengine_get_cct( string $cct_slug ): ?object {
-    if ( ! current_user_can( 'edit_posts' ) ) {
+    if ( ! class_exists( Module::class ) ) {
         return null;
     }
     $content_type = Module::instance()->manager->get_content_types( $cct_slug );
@@ -167,20 +167,30 @@ if ( $content_type ) {
     ];
     $items = $content_type->db->query( $args, 10, 0, [ 'orderby' => '_ID', 'order' => 'DESC' ] );
 
-    if ( isset( $_POST['jet_cct_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['jet_cct_nonce'] ) ), 'jet_cct_create' ) ) {
+    if (
+        current_user_can( 'edit_posts' )
+        && isset( $_POST['jet_cct_nonce'] )
+        && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['jet_cct_nonce'] ) ), 'jet_cct_create' )
+    ) {
         $new_id = $content_type->db->insert( [
             'titulo'     => 'Apartamento Centro',
             'preco'      => 450000,
             'cct_status' => 'publish',
         ] );
 
-        $content_type->db->update(
-            [ 'preco' => 430000 ],
-            [ '_ID'   => $new_id ]
-        );
+        if ( $new_id ) {
+            $content_type->db->update(
+                [ 'preco' => 430000 ],
+                [ '_ID'   => (int) $new_id ]
+            );
+        }
     }
 
-    if ( isset( $_POST['jet_cct_delete_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['jet_cct_delete_nonce'] ) ), 'jet_cct_delete' ) ) {
+    if (
+        current_user_can( 'edit_posts' )
+        && isset( $_POST['jet_cct_delete_nonce'] )
+        && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['jet_cct_delete_nonce'] ) ), 'jet_cct_delete' )
+    ) {
         $item_id = isset( $_POST['item_id'] ) ? absint( $_POST['item_id'] ) : 0;
         if ( $item_id > 0 ) {
             $content_type->db->delete( [ '_ID' => $item_id ] );
@@ -301,18 +311,19 @@ Ao auditar ou otimizar páginas com JetEngine:
 
 ---
 
-## 9. Estrutura Recomendada do Projeto
+## 9. Estrutura Recomendada no Plugin/Tema WordPress
 
-```
-crocoblock-jetengine/
+Ao implementar widgets e integrações JetEngine em um plugin ou tema filho:
+
+```text
+meu-plugin-jetengine/
 ├── composer.json
-├── SKILL.md
-├── README.md
-├── references/
-│   └── elementor-v4-atomic-jetengine.md
+├── meu-plugin-jetengine.php
 ├── src/
 │   ├── Widgets/
 │   │   └── Atomic_Jet_Query_List.php
+│   ├── Macros/
+│   │   └── Custom_Project_Macro.php
 │   └── Integrations/
 │       └── JetSmartFilters.php
 ├── languages/

@@ -117,7 +117,7 @@ class Atomic_Jet_Query_List extends Atomic_Widget_Base
 				? $item->post_title
 				: ( isset( $item->titulo ) ? $item->titulo : '#' . $item_id );
 
-			echo '<article class="jet-atomic-list__item"' . ( $item_id > 0 ? ' data-id="' . esc_attr( $item_id ) . '"' : '' ) . '>';
+			echo '<article class="jet-atomic-list__item"' . ( $item_id > 0 ? ' data-id="' . esc_attr( (string) $item_id ) . '"' : '' ) . '>';
 			echo '<h3>' . esc_html( $title ) . '</h3>';
 			echo '</article>';
 		}
@@ -152,11 +152,13 @@ declare(strict_types=1);
 $transient_key = 'jet_atomic_query_' . absint( $query_id );
 $items = get_transient( $transient_key );
 
-if ( false === $items ) {
+if ( false === $items && class_exists( '\Jet_Engine\Query_Builder\Manager' ) ) {
     $query = \Jet_Engine\Query_Builder\Manager::instance()->get_query_by_id( $query_id );
-    $query->setup_query();
-    $items = $query->get_items();
-    set_transient( $transient_key, $items, HOUR_IN_SECONDS );
+    if ( $query ) {
+        $query->setup_query();
+        $items = $query->get_items();
+        set_transient( $transient_key, $items, HOUR_IN_SECONDS );
+    }
 }
 ```
 
