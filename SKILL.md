@@ -92,15 +92,16 @@ $object_id = jet_engine()->listings->data->get_current_object_id( $item );
 
 ### Cache Transitório por Query
 
-Para consultas pesadas (SQL ou REST API), envolva os resultados em transient com expiração configurável. Use chave por `query_id` + `paged` para evitar colisão de paginação. Invalide em hooks de CCT/post quando necessário.
+Para consultas pesadas (SQL ou REST API), envolva os resultados em transient com expiração configurável. Use chave versionada com `query_id` + `paged` para evitar colisão de paginação e invalidar múltiplas queries/páginas sem loops.
 
 ```php
 <?php
 declare(strict_types=1);
 
-$paged = max( 1, (int) get_query_var( 'paged', 1 ) );
-$transient_key = 'jet_query_' . absint( $query_id ) . '_p' . $paged;
-$items = get_transient( $transient_key );
+$paged         = max( 1, (int) get_query_var( 'paged', 1 ) );
+$cache_version = (int) get_option( 'jet_cct_cache_ver_imoveis', 1 );
+$transient_key = 'jet_query_' . absint( $query_id ) . '_v' . $cache_version . '_p' . $paged;
+$items         = get_transient( $transient_key );
 
 if ( false === $items ) {
     $query = Manager::instance()->get_query_by_id( $query_id );
@@ -113,9 +114,9 @@ if ( false === $items ) {
 }
 
 add_action( 'jet-engine/custom-content-types/updated-item', static function( array $item, int $item_id, object $cct ): void {
-    $query_id = 14; // ID da Query configurada para este CCT.
-    for ( $i = 1; $i <= 10; $i++ ) {
-        delete_transient( 'jet_query_' . $query_id . '_p' . $i );
+    $slug = sanitize_key( $cct->get_arg( 'slug', '' ) );
+    if ( '' !== $slug ) {
+        update_option( 'jet_cct_cache_ver_' . $slug, time(), false );
     }
 }, 10, 3 );
 ```
