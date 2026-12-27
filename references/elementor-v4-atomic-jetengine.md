@@ -98,6 +98,8 @@ class Atomic_Jet_Query_List extends Atomic_Widget_Base
 			return;
 		}
 
+		// Paginação: o Query Builder lê 'paged' automaticamente quando configurado na Query.
+		// Para paginação customizada, aplique $paged = max( 1, absint( get_query_var( 'paged', 1 ) ) ) nos args da query.
 		$query->setup_query();
 		$items = $query->get_items();
 
@@ -105,6 +107,7 @@ class Atomic_Jet_Query_List extends Atomic_Widget_Base
 			return;
 		}
 
+		// Integração JetSmartFilters: o ID CSS abaixo deve corresponder exatamente ao campo "Query ID" no widget de filtro.
 		echo '<div id="' . esc_attr( $wrapper_id ) . '" class="jet-atomic-list" data-jet-filter-id="' . esc_attr( $wrapper_id ) . '">';
 
 		foreach ( $items as $item ) {

@@ -26,7 +26,8 @@ jetengine-skill/
 ├── README.md                                 # Documentação do repositório
 ├── LICENSE                                   # Licença MIT
 └── references/
-    └── elementor-v4-atomic-jetengine.md      # Boilerplate de Atomic Widget v4 + Query Builder
+    ├── elementor-v4-atomic-jetengine.md      # Boilerplate de Atomic Widget v4 + Query Builder
+    └── cct-and-cache-patterns.md             # Cache versionado e CRUD seguro em CCTs
 ```
 
 ---
@@ -77,11 +78,11 @@ mkdir -p .claude/skills && git clone https://github.com/JefersonL/jetengine-skil
 
 ## 🌍 Internacionalização
 
-Todos os strings visíveis ao usuário usam `esc_html__()` / `esc_attr__()` com text domain `jetengine-skill`. Carregue traduções em `plugins_loaded`:
+No plugin ou tema WordPress consumidor que implementar widgets e macros com esta skill, use `esc_html__()` / `esc_attr__()` com seu text domain e carregue as traduções em `plugins_loaded`:
 
 ```php
 add_action( 'plugins_loaded', function() {
-    load_plugin_textdomain( 'jetengine-skill', false, dirname( __FILE__ ) . '/languages' );
+    load_plugin_textdomain( 'meu-plugin-jetengine', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 } );
 ```
 

@@ -92,42 +92,13 @@ $object_id = jet_engine()->listings->data->get_current_object_id( $item );
 
 ### Cache Transitório por Query
 
-Para consultas pesadas (SQL ou REST API), envolva os resultados em transient com expiração configurável. Use chave versionada com `query_id` + `paged` para evitar colisão de paginação e invalidar múltiplas queries/páginas sem loops.
-
-```php
-<?php
-declare(strict_types=1);
-
-$paged         = max( 1, (int) get_query_var( 'paged', 1 ) );
-$cache_version = (int) get_option( 'jet_cct_cache_ver_imoveis', 1 );
-$transient_key = 'jet_query_' . absint( $query_id ) . '_v' . $cache_version . '_p' . $paged;
-$items         = get_transient( $transient_key );
-
-if ( false === $items ) {
-    $query = Manager::instance()->get_query_by_id( $query_id );
-
-    if ( $query ) {
-        $query->setup_query();
-        $items = $query->get_items();
-        set_transient( $transient_key, $items, HOUR_IN_SECONDS );
-    }
-}
-
-add_action( 'jet-engine/custom-content-types/updated-item', static function( array $item, int $item_id, object $cct ): void {
-    $slug = sanitize_key( $cct->get_arg( 'slug', '' ) );
-    if ( '' !== $slug ) {
-        update_option( 'jet_cct_cache_ver_' . $slug, time(), false );
-    }
-}, 10, 3 );
-```
-
-Note: confirme na versão instalada do JetEngine o nome e os parâmetros exatos do hook de atualização do CCT antes de registrar a invalidação.
+Para consultas pesadas (SQL ou REST API), use transients com chave versionada (`query_id` + versão do CCT + `paged`). Consulte a implementação completa e as notas de concorrência em `references/cct-and-cache-patterns.md`.
 
 ---
 
 ## 4. Custom Content Types (CCT) PHP API
 
-Sempre interaja com CCTs através do `Module::instance()->manager`. Mutations exigem checagem de capability e nonce. Valide o slug do CCT antes de acessar tabelas `wp_jet_cct_<slug>`.
+Sempre valide o slug contra a lista registrada em `Module::instance()->manager->get_content_types()` antes de consultar `wp_jet_cct_<slug>`. Mutações (`insert`, `update`, `delete`) exigem `current_user_can()`, `wp_verify_nonce()` e sanitização de cada campo.
 
 ```php
 <?php
@@ -141,84 +112,42 @@ function jetengine_get_cct( string $cct_slug ): ?object {
     if ( ! class_exists( Module::class ) ) {
         return null;
     }
-    $content_type = Module::instance()->manager->get_content_types( $cct_slug );
-    if ( ! $content_type ) {
+
+    $slug       = sanitize_key( $cct_slug );
+    $registered = Module::instance()->manager->get_content_types();
+
+    if ( '' === $slug || ! is_array( $registered ) || ! array_key_exists( $slug, $registered ) ) {
         return null;
     }
-    return $content_type;
-}
 
-$cct_slug = 'imoveis';
-$content_type = jetengine_get_cct( $cct_slug );
-
-if ( $content_type ) {
-    $args = [
-        [
-            'field'    => 'cct_status',
-            'operator' => '=',
-            'value'    => 'publish',
-            'type'     => 'CHAR',
-        ],
-        [
-            'field'    => 'preco',
-            'operator' => '<=',
-            'value'    => 500000,
-            'type'     => 'NUMERIC',
-        ],
-    ];
-    $items = $content_type->db->query( $args, 10, 0, [ 'orderby' => '_ID', 'order' => 'DESC' ] );
-
-    if (
-        current_user_can( 'edit_posts' )
-        && isset( $_POST['jet_cct_nonce'] )
-        && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['jet_cct_nonce'] ) ), 'jet_cct_create' )
-    ) {
-        $new_id = $content_type->db->insert( [
-            'titulo'     => 'Apartamento Centro',
-            'preco'      => 450000,
-            'cct_status' => 'publish',
-        ] );
-
-        if ( $new_id ) {
-            $content_type->db->update(
-                [ 'preco' => 430000 ],
-                [ '_ID'   => (int) $new_id ]
-            );
-        }
-    }
-
-    if (
-        current_user_can( 'edit_posts' )
-        && isset( $_POST['jet_cct_delete_nonce'] )
-        && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['jet_cct_delete_nonce'] ) ), 'jet_cct_delete' )
-    ) {
-        $item_id = isset( $_POST['item_id'] ) ? absint( $_POST['item_id'] ) : 0;
-        if ( $item_id > 0 ) {
-            $content_type->db->delete( [ '_ID' => $item_id ] );
-        }
-    }
+    return $registered[ $slug ];
 }
 ```
+
+Para o fluxo completo de `query()`, `insert()`, `update()` e `delete()` com sanitização e nonces, consulte `references/cct-and-cache-patterns.md`.
 
 ---
 
 ## 5. Relations API (Relacionamentos)
 
-Para consultar filhos ou pais relacionados sem queries SQL manuais. Operações de escrita devem ser encapsuladas em camada de serviço com validação. A assinatura de `get_active_relations()` e `update()` pode variar entre versões do JetEngine — verifique a versão instalada.
+Para consultar filhos ou pais relacionados sem queries SQL manuais. Valide IDs com `absint()` antes de consultar ou gravar, e encapsule escritas em camada de serviço com checagem de capability. A assinatura de `get_active_relations()` e `update()` pode variar entre versões do JetEngine — verifique a versão instalada.
 
 ```php
 <?php
 declare(strict_types=1);
 
 $relation_id = 45;
-$relation = jet_engine()->relations->get_active_relations( $relation_id );
+$parent_id   = absint( $parent_id );
+$child_id    = absint( $child_id );
+$relation    = jet_engine()->relations->get_active_relations( $relation_id );
 
-if ( $relation ) {
+if ( $relation && $parent_id > 0 && $child_id > 0 ) {
     $children_ids = $relation->get_children( $parent_id, 'ids' );
+    $parent_ids   = $relation->get_parents( $child_id, 'ids' );
 
-    $parent_ids = $relation->get_parents( $child_id, 'ids' );
-
-    $relation->update( $parent_id, $child_id );
+    if ( current_user_can( 'edit_posts' ) ) {
+        $relation->update( $parent_id, $child_id );
+    }
 }
 ```
 
