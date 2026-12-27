@@ -77,6 +77,8 @@ add_action(
 
 Sempre valide o slug contra os tipos registrados em `Module::instance()->manager->get_content_types()` antes de consultar `wp_jet_cct_<slug>`. Restrinja mutações (`insert`, `update`, `delete`) com `current_user_can()`, `wp_verify_nonce()` e sanitização de cada campo.
 
+> **Nota de autoload:** `get_cached_query_items()` (Seção 1) e `jetengine_get_cct()` (abaixo) são helpers procedurais em namespaces distintos. Se o projeto usar PSR-4 via `composer.json`, carregue esses arquivos via `"autoload": { "files": [ "src/helpers.php" ] }` ou encapsule-os em classes estáticas.
+
 ```php
 <?php
 declare(strict_types=1);
@@ -135,6 +137,7 @@ if ( $content_type ) {
 			] );
 
 			if ( $new_id ) {
+				// Substitua pelo payload real de atualização (ex.: novo preço vindo de outro endpoint/etapa).
 				$content_type->db->update(
 					[ 'preco' => $preco ],
 					[ '_ID'   => (int) $new_id ]
