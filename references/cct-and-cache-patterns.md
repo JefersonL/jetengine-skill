@@ -45,6 +45,15 @@ function get_cached_query_items( int $query_id, string $cct_slug, int $ttl = HOU
 
 	return is_array( $items ) ? $items : [];
 }
+```
+
+Registre o hook de invalidação no bootstrap do plugin (ex.: `meu-plugin-jetengine.php` ou `src/Hooks/CacheHooks.php`):
+
+```php
+<?php
+declare(strict_types=1);
+
+namespace MeuProjeto\JetEngine\Hooks;
 
 add_action(
 	'jet-engine/custom-content-types/updated-item',
@@ -72,7 +81,7 @@ Sempre valide o slug contra os tipos registrados em `Module::instance()->manager
 <?php
 declare(strict_types=1);
 
-namespace MeuProjeto\JetEngine\CCT;
+namespace MeuProjeto\JetEngine;
 
 use Jet_Engine\Modules\Custom_Content_Types\Module;
 
